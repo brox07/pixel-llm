@@ -1,0 +1,7 @@
+# Repo root is $HOME 
+/*
+
+!/.gitignore
+!/LICENSE
+!/*.md
+!/scripts/
