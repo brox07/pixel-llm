@@ -32,5 +32,6 @@ tmux uses `tmux-<android-uid>` while the proot thinks it is uid 0.
 
 ## Keeping it alive
 - `termux-wake-lock` must be held, or Doze freezes the whole thing.
-  The boot script takes it; take it manually if you ever kill it.
+  `scripts/boot/00-start-services.sh` takes it at boot; take it manually if
+  you ever kill it.
 - Termux:Boot app must be installed for `~/.termux/boot/` to run at all.
