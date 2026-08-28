@@ -36,37 +36,6 @@ app uid — no `CAP_NET_BIND_SERVICE`, hence sshd on 8022, and Doze and
 Debian proot layered on top is a build environment only, there for glibc and
 the toolchain.
 
-**Why tmux has to run in Termux, not the proot.** tmux keys its socket
-directory by uid: `$TMPDIR/tmux-<uid>`. In Termux that resolves to the real
-Android uid; inside the proot the same code computes `tmux-0`, because the
-guest believes it is root. Two different paths, and the proot's remapped
-filesystem view means it could not reach the Termux socket even by name. So a
-tmux started inside the proot cannot see a server running outside it. Attach
-first, `ai-box` second — the proot then runs as a child of the pane's shell,
-inheriting its pty, and detaching leaves it parented to the tmux server on the
-Termux side, which is the layer that actually survives.
-
-**Why mosh needs Tailscale specifically.** mosh only uses SSH to bootstrap: it
-logs in, launches `mosh-server`, reads back a UDP port in 60000-61000 plus a
-session key, then drops the SSH connection entirely and speaks its own
-protocol over UDP. That is what buys roaming and resume — but it means the
-client must open a fresh inbound UDP flow to the phone. On cellular the phone
-sits behind carrier-grade NAT with no inbound anything, so that flow cannot be
-established. Tailscale fixes it at the wrong-sounding layer: it is a real L3
-interface, not a port forward, so the phone gets a routable 100.x address and
-mosh's UDP rides inside WireGuard. A reverse TCP tunnel cannot substitute —
-it can carry the SSH port and nothing else, so mosh fails outright rather than
-degrading.
-
-**Why Doze is the real uptime problem.** With the screen off and the device
-still, Doze suspends background app processes outright — llama.cpp stops
-mid-generation, the tmux server freezes, sshd stops answering.
-`termux-wake-lock` takes a partial wake lock (CPU stays up, screen need not)
-and promotes Termux to a foreground service with a persistent notification.
-That also moves it far down `lowmemorykiller`'s victim ordering, though it is
-not immunity. Keep the phone on a charger; a held wake lock and a pegged CPU
-will drain it otherwise.
-
 ## Layout
 
     CONNECT.md                         how to reach the device (ssh/mosh/tmux)
